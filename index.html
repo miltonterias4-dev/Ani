@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para mi Niña - Ani</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-actual: #ff9a9e;
+            --bg-destino: #fad0c4;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-actual) 0%, var(--bg-destino) 100%);
+            background-attachment: fixed;
+            margin: 0;
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            font-family: 'Quicksand', sans-serif;
+            transition: all 1.2s ease;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        /* Barra de Amor */
+        .barra-amor-container {
+            position: fixed; top: 20px; width: 70%; max-width: 300px;
+            height: 14px; background: rgba(255,255,255,0.2);
+            border-radius: 20px; z-index: 100; overflow: hidden;
+            border: 1.5px solid rgba(255,255,255,0.5);
+            backdrop-filter: blur(5px);
+        }
+        .barra-amor-relleno {
+            width: 0%; height: 100%;
+            background: white;
+            box-shadow: 0 0 15px white;
+            transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #canvas-luces {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 2;
+        }
+
+        .contenedor-gatos {
+            width: 90%; max-width: 380px; margin: 80px 0 40px 0;
+            position: relative; z-index: 10;
+            display: flex; flex-direction: column; gap: 25px;
+        }
+
+        .michi-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 40px; padding: 25px;
+            border: 1px solid rgba(255,255,255,0.4);
+            text-align: center;
+            transition: 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            color: white;
+        }
+
+        .michi-card.abierto {
+            background: rgba(255, 255, 255, 0.45);
+            transform: scale(1.02);
+            border-color: white;
+        }
+
+        .michi-img-container {
+            width: 130px; height: 130px; margin: 0 auto;
+            border-radius: 35px; overflow: hidden;
+            border: 4px solid white;
+            animation: flotar 4s ease-in-out infinite;
+        }
+
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .michi-img-container img { width: 100%; height: 100%; object-fit: cover; }
+
+        .acrostico-texto {
+            max-height: 0; opacity: 0; overflow: hidden;
+            transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1.35rem; font-weight: 700;
+        }
+
+        .michi-card.abierto .acrostico-texto {
+            max-height: 250px; opacity: 1; margin-top: 15px;
+        }
+
+        .letra { font-size: 3.5rem; font-weight: 800; display: block; line-height: 0.9; }
+
+        /* Burbujas */
+        .burbuja-amor {
+            position: fixed; background: white; color: #ff5e62;
+            padding: 10px 20px; border-radius: 30px;
+            font-weight: 800; pointer-events: none; z-index: 3000;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            white-space: nowrap;
+        }
+
+        @keyframes animarBurbuja {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+            20% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1.1); }
+            100% { transform: translate(var(--fx), var(--fy)) scale(1); opacity: 0; }
+        }
+
+        /* Mensaje Sorpresa Central */
+        #sorpresa-final {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white; padding: 40px; border-radius: 50px;
+            text-align: center; z-index: 2000;
+            transition: 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0; box-shadow: 0 0 50px rgba(255,255,255,0.4);
+        }
+
+        #sorpresa-final.visible { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+
+        .capa-oscura {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 1500;
+            opacity: 0; pointer-events: none; transition: 0.5s;
+        }
+        .capa-oscura.visible { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <div class="barra-amor-container">
+        <div class="barra-amor-relleno" id="progresoAmor"></div>
+    </div>
+
+    <div class="capa-oscura" id="overlay"></div>
+    <div id="sorpresa-final">
+        <h2 style="color:#ff5e62; font-size:2.8rem; margin:0; font-weight:800;">¡Te Amo Ani! ❤️</h2>
+        <p style="color:#888; font-weight:600;">Eres lo más bonito de mi vida</p>
+    </div>
+
+    <canvas id="canvas-luces"></canvas>
+    
+    <div class="contenedor-gatos">
+        <div class="michi-card" onclick="interactuar(this, '#ff9a60', '#ff6a00', '🐾')">
+            <div class="michi-img-container"><img src="gato1.png"></div>
+            <div class="acrostico-texto"><span class="letra">A</span>morcito lindo</div>
+        </div>
+
+        <div class="michi-card" onclick="interactuar(this, '#2c3e50', '#000000', '⭐')">
+            <div class="michi-img-container" style="animation-delay: 1s;"><img src="gato2.png"></div>
+            <div class="acrostico-texto"><span class="letra">N</span>o me canso de amarte</div>
+        </div>
+
+        <div class="michi-card" onclick="interactuar(this, '#ff5e62', '#ff9966', '✨')">
+            <div class="michi-img-container" style="animation-delay: 2s;"><img src="gato3.png"></div>
+            <div class="acrostico-texto"><span class="letra">I</span>ntenso es lo que siento ❤️</div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas-luces');
+        const ctx = canvas.getContext('2d');
+        let particulas = [];
+        let nivelAmor = 0;
+        const mensajes = ["Te amo ❤️", "Mi niña", "Mi todo", "Preciosa", "Bonita", "Bella", "Linda", "Ani ❤️", "Mi reina 👑", "Eres mi vida"];
+
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function crearBurbuja() {
+            const b = document.createElement('div');
+            b.className = 'burbuja-amor';
+            b.innerText = mensajes[Math.floor(Math.random() * mensajes.length)];
+            b.style.left = (Math.random() * 80 + 10) + 'vw';
+            b.style.top = (Math.random() * 80 + 10) + 'vh';
+            b.style.setProperty('--dx', (Math.random() * 40 - 20) + 'px');
+            b.style.setProperty('--dy', (Math.random() * -40 - 20) + 'px');
+            b.style.setProperty('--fx', (Math.random() * 100 - 50) + 'px');
+            b.style.setProperty('--fy', (Math.random() * -200 - 100) + 'px');
+            b.style.animation = 'animarBurbuja 3s ease-out forwards';
+            document.body.appendChild(b);
+            setTimeout(() => b.remove(), 3000);
+        }
+
+        class Particula {
+            constructor(x, y, emoji) {
+                this.x = x; this.y = y; this.emoji = emoji;
+                this.size = Math.random() * 20 + 20;
+                this.speedX = (Math.random() - 0.5) * 12;
+                this.speedY = (Math.random() - 0.5) * 12;
+                this.life = 1;
+            }
+            draw() { ctx.globalAlpha = this.life; ctx.font = `${this.size}px Arial`; ctx.fillText(this.emoji, this.x, this.y); }
+            update() { this.x += this.speedX; this.y += this.speedY; this.life -= 0.015; }
+        }
+
+        function animar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particulas.forEach((p, i) => { p.update(); p.draw(); if (p.life <= 0) particulas.splice(i, 1); });
+            requestAnimationFrame(animar);
+        }
+        animar();
+
+        function interactuar(card, c1, c2, emoji) {
+            const yaAbierto = card.classList.contains('abierto');
+            document.querySelectorAll('.michi-card').forEach(c => c.classList.remove('abierto'));
+            if (!yaAbierto) {
+                card.classList.add('abierto');
+                document.documentElement.style.setProperty('--bg-actual', c1);
+                document.documentElement.style.setProperty('--bg-destino', c2);
+                nivelAmor += 20;
+                if(nivelAmor > 100) secuenciaFinal();
+                document.getElementById('progresoAmor').style.width = nivelAmor + '%';
+            }
+            const rect = card.getBoundingClientRect();
+            for(let i=0; i<15; i++) particulas.push(new Particula(rect.left + rect.width/2, rect.top + rect.height/2, emoji));
+        }
+
+        function secuenciaFinal() {
+            nivelAmor = 0;
+            const sorpresa = document.getElementById('sorpresa-final');
+            const overlay = document.getElementById('overlay');
+            overlay.classList.add('visible');
+            sorpresa.classList.add('visible');
+
+            // Pausa de 5 segundos para leer el mensaje
+            setTimeout(() => {
+                sorpresa.classList.remove('visible');
+                overlay.classList.remove('visible');
+                
+                // Fiesta de burbujas y corazones
+                let count = 0;
+                let burst = setInterval(() => {
+                    crearBurbuja();
+                    particulas.push(new Particula(Math.random()*canvas.width, Math.random()*canvas.height, '💖'));
+                    count++;
+                    if(count > 40) clearInterval(burst);
+                }, 100);
+
+                document.getElementById('progresoAmor').style.width = '0%';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
